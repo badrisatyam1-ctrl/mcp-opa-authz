@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Relicensed from MIT to Apache-2.0.** Releases up to v0.7.0 remain under MIT. A `NOTICE` file now ships in the release archives.
+
 ## [v0.7.0] - 2026-11-17
 
 One behaviour change on the AuthZEN path. The tools, their arguments, their output schemas and the sandbox are otherwise what v0.6.3 shipped.

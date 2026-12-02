@@ -29,6 +29,7 @@ archives:
     name_template: "{{ .ProjectName }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
     files:
       - LICENSE
+      - NOTICE
       - README.md
 
 checksum:
@@ -82,7 +83,7 @@ brews:
     # than the repository description this was taken from. `brew style` rejects
     # the formula otherwise, and nothing in the release run would catch it.
     description: "Answer agent authorization questions with OPA Rego or an AuthZEN PDP"
-    license: MIT
+    license: Apache-2.0
     commit_author:
       name: goreleaserbot
       email: bot@goreleaser.com
