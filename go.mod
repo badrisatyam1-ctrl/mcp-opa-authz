@@ -1,4 +1,4 @@
-module github.com/kanywst/mcp-opa-authz
+module github.com/dyokto/mcp-opa-authz
 
 go 1.26.6
 

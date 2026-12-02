@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.kanywst/mcp-opa-authz",
+  "name": "io.github.dyokto/mcp-opa-authz",
   "description": "Authorization answers from real policy code: evaluate Rego locally, or ask an AuthZEN 1.0 PDP.",
   "version": "0.2.1",
   "repository": {
-    "url": "https://github.com/kanywst/mcp-opa-authz",
+    "url": "https://github.com/dyokto/mcp-opa-authz",
     "source": "github"
   },
-  "websiteUrl": "https://github.com/kanywst/mcp-opa-authz#readme",
+  "websiteUrl": "https://github.com/dyokto/mcp-opa-authz#readme",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/kanywst/mcp-opa-authz:0.2.1",
+      "identifier": "ghcr.io/dyokto/mcp-opa-authz:0.2.1",
       "transport": {
         "type": "stdio"
       },

@@ -27,7 +27,7 @@ on:
 
 permissions:
   contents: read
-  # The registry authenticates the io.github.kanywst namespace with a GitHub
+  # The registry authenticates the io.github.dyokto namespace with a GitHub
   # OIDC token, so there is no secret to leak or rotate.
   id-token: write
 
@@ -72,15 +72,23 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           v="${VERSION#v}"
-          if ! docker manifest inspect "ghcr.io/kanywst/mcp-opa-authz:${v}" > /dev/null 2>&1; then
-            echo "::error::ghcr.io/kanywst/mcp-opa-authz:${v} is not anonymously pullable. If the release pushed it, the package is private — set its visibility to public under the repository's Packages settings. The registry listing would otherwise point at an image nobody can pull."
+          if ! docker manifest inspect "ghcr.io/dyokto/mcp-opa-authz:${v}" > /dev/null 2>&1; then
+            echo "::error::ghcr.io/dyokto/mcp-opa-authz:${v} is not anonymously pullable. If the release pushed it, the package is private — set its visibility to public under the repository's Packages settings. The registry listing would otherwise point at an image nobody can pull."
             exit 1
           fi
 
+      # Pinned to one release and checked against the digest in that release's
+      # registry_<version>_checksums.txt, so a new upstream release cannot change
+      # what runs with this job's OIDC token. Bump both together.
       - name: Install mcp-publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.9
+          MCP_PUBLISHER_SHA256: 4d527ca8f1ced0394c962dc925c2a4a4addef441cbefd62501c875e9481823a8
         run: |
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/').tar.gz" \
-            | tar -xz mcp-publisher
+          curl -fsSL -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
           ./mcp-publisher --help > /dev/null
 
       - name: Publish

@@ -41,7 +41,7 @@ checksum:
 # `docker run` want. See server.json.
 dockers_v2:
   - images:
-      - "ghcr.io/kanywst/{{ .ProjectName }}"
+      - "ghcr.io/dyokto/{{ .ProjectName }}"
     tags:
       - "{{ .Version }}"
       - "latest"
@@ -78,7 +78,7 @@ brews:
       name: homebrew-tap
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: https://github.com/kanywst/mcp-opa-authz
+    homepage: https://github.com/dyokto/mcp-opa-authz
     # Homebrew caps a formula description at 80 characters, which is shorter
     # than the repository description this was taken from. `brew style` rejects
     # the formula otherwise, and nothing in the release run would catch it.

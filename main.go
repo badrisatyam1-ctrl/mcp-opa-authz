@@ -66,7 +66,7 @@ Configuration (environment):
 Configure with an MCP client (Claude Code):
   claude mcp add opa-authz --env AUTHZEN_PDP_URL=http://localhost:8181/access/v1/evaluation -- mcp-opa-authz
 
-Documentation: https://github.com/kanywst/mcp-opa-authz`
+Documentation: https://github.com/dyokto/mcp-opa-authz`
 
 func main() {
 	if code := run(os.Args[1:], os.Stdout, os.Stderr); code != 0 {

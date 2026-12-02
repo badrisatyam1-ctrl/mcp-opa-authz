@@ -24,14 +24,14 @@ FROM gcr.io/distroless/static-debian12:nonroot
 
 LABEL org.opencontainers.image.title="mcp-opa-authz" \
       org.opencontainers.image.description="MCP server exposing OPA/Rego evaluation and an OpenID AuthZEN 1.0 PDP" \
-      org.opencontainers.image.source="https://github.com/kanywst/mcp-opa-authz" \
+      org.opencontainers.image.source="https://github.com/dyokto/mcp-opa-authz" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 # The MCP registry will not list an image that does not name the server it
 # belongs to. The value must match `name` in server.json exactly — it is how the
-# registry proves the io.github.kanywst namespace owns this image, the same job
+# registry proves the io.github.dyokto namespace owns this image, the same job
 # npm's `mcpName` does for a package.
-LABEL io.modelcontextprotocol.server.name="io.github.kanywst/mcp-opa-authz"
+LABEL io.modelcontextprotocol.server.name="io.github.dyokto/mcp-opa-authz"
 
 COPY --from=build /out/mcp-opa-authz /usr/local/bin/mcp-opa-authz
 

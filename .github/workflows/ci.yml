@@ -127,7 +127,7 @@ jobs:
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-            | docker run -i --rm ghcr.io/kanywst/mcp-opa-authz:latest-amd64 \
+            | docker run -i --rm ghcr.io/dyokto/mcp-opa-authz:latest-amd64 \
             | jq -e 'select(.id == 2) | (.result.tools | length) == 5' > /dev/null
 
       # The registry refuses to list an image that does not name the server it
@@ -136,7 +136,7 @@ jobs:
       - name: Check the release image names the server for the registry
         run: |
           want=$(jq -r '.name' server.json)
-          got=$(docker inspect ghcr.io/kanywst/mcp-opa-authz:latest-amd64 \
+          got=$(docker inspect ghcr.io/dyokto/mcp-opa-authz:latest-amd64 \
             --format '{{index .Config.Labels "io.modelcontextprotocol.server.name"}}')
           if [ "$got" != "$want" ]; then
             echo "::error::the release image labels io.modelcontextprotocol.server.name as '$got'; server.json names the server '$want'. The MCP registry will refuse the listing."

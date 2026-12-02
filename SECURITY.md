@@ -4,7 +4,7 @@
 
 Please do not open a public issue.
 
-Use [GitHub's private vulnerability reporting](https://github.com/kanywst/mcp-opa-authz/security/advisories/new), or email <kanywst12@gmail.com>.
+Use [GitHub's private vulnerability reporting](https://github.com/dyokto/mcp-opa-authz/security/advisories/new), or email <kanywst12@gmail.com>.
 
 Include what you have: a description, steps to reproduce, the impact you think it has, and a suggested fix if you have one. Expect an acknowledgement within 48 hours.
 

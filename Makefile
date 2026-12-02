@@ -1,6 +1,6 @@
 BIN := mcp-opa-authz
 PKG := ./...
-IMAGE := ghcr.io/kanywst/$(BIN)
+IMAGE := ghcr.io/dyokto/$(BIN)
 VERSION ?= dev
 
 .PHONY: all build test cover vet lint smoke docker fmt tidy clean check
