@@ -1,9 +1,9 @@
 # mcp-opa-authz
 
-[![ci](https://github.com/kanywst/mcp-opa-authz/actions/workflows/ci.yml/badge.svg)](https://github.com/kanywst/mcp-opa-authz/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/kanywst/mcp-opa-authz.svg)](https://pkg.go.dev/github.com/kanywst/mcp-opa-authz)
-[![Go Report Card](https://goreportcard.com/badge/github.com/kanywst/mcp-opa-authz)](https://goreportcard.com/report/github.com/kanywst/mcp-opa-authz)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![ci](https://github.com/dyokto/mcp-opa-authz/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/mcp-opa-authz/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/dyokto/mcp-opa-authz.svg)](https://pkg.go.dev/github.com/dyokto/mcp-opa-authz)
+[![Go Report Card](https://goreportcard.com/badge/github.com/dyokto/mcp-opa-authz)](https://goreportcard.com/report/github.com/dyokto/mcp-opa-authz)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 
 **Stop letting your agent guess at authorization.** This is an [MCP](https://modelcontextprotocol.io) server that answers "is this allowed?" from real policy code — either Rego you hand it, or the [OpenID AuthZEN 1.0](https://openid.net/specs/authorization-api-1_0.html) PDP that actually governs your system.
 
@@ -12,7 +12,7 @@ Ask a model whether Alice may delete that document and it will produce a confide
 ```bash
 brew install kanywst/tap/mcp-opa-authz
 # or, without Homebrew:
-go install github.com/kanywst/mcp-opa-authz@latest
+go install github.com/dyokto/mcp-opa-authz@latest
 
 claude mcp add opa-authz -- mcp-opa-authz
 ```
@@ -219,7 +219,7 @@ Builds the binary, stands up a fake AuthZEN PDP, drives one real MCP stdio sessi
 ```bash
 docker run -i --rm \
   -e AUTHZEN_PDP_URL=https://pdp.example.com/access/v1/evaluation \
-  ghcr.io/kanywst/mcp-opa-authz
+  ghcr.io/dyokto/mcp-opa-authz
 ```
 
 ### Cursor and other MCP clients
@@ -266,12 +266,16 @@ scripts/smoke.sh      end-to-end MCP session
 Releases ship a `cosign`-signed checksum file (Sigstore keyless via GitHub OIDC) and a CycloneDX SBOM per archive. The signature and its certificate travel together in one Sigstore bundle, `*-checksums.txt.sigstore.json`.
 
 ```bash
-TAG=v0.3.0
-gh release download "$TAG" -R kanywst/mcp-opa-authz -p '*-checksums.txt*'
+TAG=v0.7.0
+gh release download "$TAG" -R dyokto/mcp-opa-authz -p '*-checksums.txt*'
+
+# The workflow that signed the release: dyokto/mcp-opa-authz for releases after
+# v0.7.0, kanywst/mcp-opa-authz (the repository's earlier name) up to v0.7.0.
+SIGNER=kanywst/mcp-opa-authz
 
 cosign verify-blob \
   --bundle "mcp-opa-authz-${TAG#v}-checksums.txt.sigstore.json" \
-  --certificate-identity-regexp 'https://github.com/kanywst/mcp-opa-authz/.github/workflows/release.yml@refs/tags/' \
+  --certificate-identity "https://github.com/${SIGNER}/.github/workflows/release.yml@refs/tags/${TAG}" \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   "mcp-opa-authz-${TAG#v}-checksums.txt"
 ```
@@ -290,4 +294,4 @@ This repo is the merge of the former `0-draft/mcp-opa` and `0-draft/mcp-authzen`
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+Apache-2.0. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE). Releases up to v0.7.0 were published under MIT.

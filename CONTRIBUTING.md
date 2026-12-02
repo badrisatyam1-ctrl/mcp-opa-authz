@@ -7,7 +7,7 @@ Thanks for looking. This is a small, focused server; the bar for a change is tha
 You need Go (the version in `go.mod`), `make`, and — for `make smoke` — `jq` and `python3`.
 
 ```bash
-git clone https://github.com/kanywst/mcp-opa-authz.git
+git clone https://github.com/dyokto/mcp-opa-authz.git
 cd mcp-opa-authz
 make test
 make smoke

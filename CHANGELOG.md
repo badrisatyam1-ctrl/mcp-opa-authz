@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Relicensed from MIT to Apache-2.0.** Releases up to v0.7.0 remain under MIT. A `NOTICE` file now ships in the release archives.
+- **The repository moved to `dyokto/mcp-opa-authz`.** The Go module path is now `github.com/dyokto/mcp-opa-authz`, so install with `go install github.com/dyokto/mcp-opa-authz@latest`. v0.7.0 and earlier stay available at `github.com/kanywst/mcp-opa-authz` in the Go module proxy.
+- **The container image is now `ghcr.io/dyokto/mcp-opa-authz`.** `ghcr.io/kanywst/mcp-opa-authz` stays public with the tags it already has, and gets no new ones.
+- **The MCP Registry name is now `io.github.dyokto/mcp-opa-authz`.** `io.github.kanywst/mcp-opa-authz` will be marked deprecated once the new name is listed.
+- **Release signatures come from the `dyokto/mcp-opa-authz` workflow.** Releases up to v0.7.0 were signed under `kanywst/mcp-opa-authz`; the README shows both identities.
+- The Homebrew formula is unchanged: `brew install kanywst/tap/mcp-opa-authz`.
+
 ## [v0.7.0] - 2026-11-17
 
 One behaviour change on the AuthZEN path. The tools, their arguments, their output schemas and the sandbox are otherwise what v0.6.3 shipped.
@@ -233,16 +242,16 @@ The first release since the `mcp-opa` / `mcp-authzen` merge. It brings the AuthZ
 
 First release after merging `0-draft/mcp-opa` and `0-draft/mcp-authzen` into one binary. Two tools, `evaluate_policy` and `authzen_evaluate`, over MCP stdio.
 
-[Unreleased]: https://github.com/kanywst/mcp-opa-authz/compare/v0.7.0...HEAD
-[v0.7.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.6.3...v0.7.0
-[v0.6.3]: https://github.com/kanywst/mcp-opa-authz/compare/v0.6.2...v0.6.3
-[v0.6.2]: https://github.com/kanywst/mcp-opa-authz/compare/v0.6.1...v0.6.2
-[v0.6.1]: https://github.com/kanywst/mcp-opa-authz/compare/v0.6.0...v0.6.1
-[v0.6.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.5.0...v0.6.0
-[v0.5.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.4.0...v0.5.0
-[v0.4.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.3.1...v0.4.0
-[v0.3.1]: https://github.com/kanywst/mcp-opa-authz/compare/v0.3.0...v0.3.1
-[v0.3.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.2.1...v0.3.0
-[v0.2.1]: https://github.com/kanywst/mcp-opa-authz/compare/v0.2.0...v0.2.1
-[v0.2.0]: https://github.com/kanywst/mcp-opa-authz/compare/v0.1.0...v0.2.0
-[v0.1.0]: https://github.com/kanywst/mcp-opa-authz/releases/tag/v0.1.0
+[Unreleased]: https://github.com/dyokto/mcp-opa-authz/compare/v0.7.0...HEAD
+[v0.7.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.6.3...v0.7.0
+[v0.6.3]: https://github.com/dyokto/mcp-opa-authz/compare/v0.6.2...v0.6.3
+[v0.6.2]: https://github.com/dyokto/mcp-opa-authz/compare/v0.6.1...v0.6.2
+[v0.6.1]: https://github.com/dyokto/mcp-opa-authz/compare/v0.6.0...v0.6.1
+[v0.6.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.5.0...v0.6.0
+[v0.5.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.4.0...v0.5.0
+[v0.4.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.3.1...v0.4.0
+[v0.3.1]: https://github.com/dyokto/mcp-opa-authz/compare/v0.3.0...v0.3.1
+[v0.3.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.2.1...v0.3.0
+[v0.2.1]: https://github.com/dyokto/mcp-opa-authz/compare/v0.2.0...v0.2.1
+[v0.2.0]: https://github.com/dyokto/mcp-opa-authz/compare/v0.1.0...v0.2.0
+[v0.1.0]: https://github.com/dyokto/mcp-opa-authz/releases/tag/v0.1.0
