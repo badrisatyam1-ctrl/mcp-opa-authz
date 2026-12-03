@@ -177,7 +177,7 @@ What it checks, as the binding requires of a PEP:
 
 The token is not verified here; its claims are used as given. CEL work per expression is bounded by a cost limit.
 
-Deviation: the draft's default mapping for `completion/complete` writes `$params.ref.name` inside a CEL expression, which does not parse. This server uses `params.ref.name` and `params.ref.uri` there.
+Deviation: the draft's default mapping for `completion/complete` writes `$params.ref.name` inside a CEL expression, which does not parse. This server uses `params.ref.name` and `params.ref.uri` there ([openid/authzen#816](https://github.com/openid/authzen/issues/816)).
 
 ```json
 {
@@ -295,12 +295,12 @@ scripts/smoke.sh      end-to-end MCP session
 Releases ship a `cosign`-signed checksum file (Sigstore keyless via GitHub OIDC) and a CycloneDX SBOM per archive. The signature and its certificate travel together in one Sigstore bundle, `*-checksums.txt.sigstore.json`.
 
 ```bash
-TAG=v0.7.0
+TAG=v0.8.0
 gh release download "$TAG" -R dyokto/mcp-opa-authz -p '*-checksums.txt*'
 
 # The workflow that signed the release: dyokto/mcp-opa-authz for releases after
 # v0.7.0, kanywst/mcp-opa-authz (the repository's earlier name) up to v0.7.0.
-SIGNER=kanywst/mcp-opa-authz
+SIGNER=dyokto/mcp-opa-authz
 
 cosign verify-blob \
   --bundle "mcp-opa-authz-${TAG#v}-checksums.txt.sigstore.json" \
