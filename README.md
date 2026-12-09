@@ -6,10 +6,16 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/dyokto/mcp-opa-authz.svg)](https://pkg.go.dev/github.com/dyokto/mcp-opa-authz)
 [![Go Report Card](https://goreportcard.com/badge/github.com/dyokto/mcp-opa-authz)](https://goreportcard.com/report/github.com/dyokto/mcp-opa-authz)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
+[![Glama](https://glama.ai/mcp/servers/dyokto/mcp-opa-authz/badges/score.svg)](https://glama.ai/mcp/servers/dyokto/mcp-opa-authz)
 
 **Stop letting your agent guess at authorization.** This is an [MCP](https://modelcontextprotocol.io) server that answers "is this allowed?" from real policy code — either Rego you hand it, or the [OpenID AuthZEN 1.0](https://openid.net/specs/authorization-api-1_0.html) PDP that actually governs your system.
 
 Ask a model whether Alice may delete that document and it will produce a confident, plausible, unfalsifiable answer. Give it these tools and the answer comes from the policy.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/demo-dark.gif">
+  <img alt="An MCP tools/call to evaluate_policy over stdio with examples/rbac.rego: bob writing is defined and false, the trace shows bob resolving to viewer, viewer granting only read, and line 25 failing on write equals read; alice, an editor, gets true" src="demo/demo-light.gif" width="800">
+</picture>
 
 ```bash
 brew install kanywst/tap/mcp-opa-authz
@@ -27,6 +33,8 @@ claude mcp add opa-authz \
   -- mcp-opa-authz
 ```
 
+The [quick start](docs/quickstart.md) installs it, connects an MCP client, and asks `evaluate_policy` for one denied and one allowed answer without a model. Docs site: <https://dyokto.github.io/mcp-opa-authz/>.
+
 ## Two layers, same question
 
 | Tool | Answers | Needs |
@@ -36,6 +44,7 @@ claude mcp add opa-authz \
 | `authzen_evaluate_batch` | The same, over a list — which of these may the subject touch? | A reachable PDP |
 | `authzen_search` | "Who may…", "which resources may…", "what may…" — the PDP lists what is permitted. | A PDP with the Search APIs |
 | `authzen_discover` | "Which endpoints does this PDP offer?" | A reachable PDP |
+| `coaz_map` | "What request does a COAZ-MCP enforcement point send for this MCP call?" | Nothing external; a PDP with `evaluate` |
 
 Use `evaluate_policy` while authoring or debugging a policy you have the source of. Use `authzen_evaluate` when the decision has to come from production, not from a policy pasted into the chat. The server's MCP instructions tell the model the same thing, so it usually picks correctly on its own.
 
@@ -97,147 +106,21 @@ Then confirming against the PDP that actually runs:
     "request_id": "3f9c…", "pdp_url": "https://pdp.internal/access/v1/evaluation" }
 ```
 
-## Tools
+## Documentation
 
-### `evaluate_policy`
-
-| Param | Required | Description |
-| --- | --- | --- |
-| `rego` | yes | Rego source with a `package` declaration. |
-| `query` | yes | Rego query, e.g. `data.example.allow`. |
-| `input_json` | no | JSON-encoded `input` document. |
-| `data_json` | no | JSON-encoded base document for the `data` namespace. |
-| `rego_version` | no | `v1` (default) or `v0` for pre-OPA-1.0 syntax. |
-| `trace` | no | Return a pretty-printed evaluation trace. Verbose; bounded at 4000 events, 200 lines, 1 KiB per line. |
-
-Returns `defined`, `value`, the raw OPA `result_set` (omitted with `result_set_omitted` past 256 KiB encoded), any `print()` output (200 lines of 1 KiB), and the trace when asked for.
-
-### `authzen_evaluate`
-
-| Param | Required | Description |
-| --- | --- | --- |
-| `subject` | yes | JSON object. AuthZEN requires `type` and `id`. |
-| `action` | yes | JSON object. AuthZEN requires `name`. |
-| `resource` | yes | JSON object. AuthZEN requires `type` and `id`. |
-| `context` | no | JSON object with runtime context (IP, time, MFA strength). |
-| `pdp_url` | no | Override `AUTHZEN_PDP_URL` for this call. |
-
-Returns `decision`, the PDP's `context` if any, the `pdp_url` that answered, and the `request_id` sent as `X-Request-ID` — so a decision in a transcript can be found in the PDP's logs.
-
-### `authzen_evaluate_batch`
-
-Same arguments, plus `evaluations` (a JSON array whose entries override the top-level defaults) and `evaluations_semantic` (`execute_all`, `deny_on_first_deny`, `permit_on_first_permit`). Capped at 100 entries per call. Without `pdp_url`, the endpoint is the `access_evaluations_endpoint` the PDP advertises in its metadata, or `/access/v1/evaluations` under the root of `AUTHZEN_PDP_URL` when it advertises none — the same resolution, cache and same-origin rule as `authzen_search`. `endpoint_source` in the result says which was used.
-
-```json
-{
-  "subject": "{\"type\":\"user\",\"id\":\"alice\"}",
-  "action": "{\"name\":\"read\"}",
-  "evaluations": "[{\"resource\":{\"type\":\"doc\",\"id\":\"1\"}},{\"resource\":{\"type\":\"doc\",\"id\":\"2\"}}]"
-}
-```
-
-### `authzen_search`
-
-The AuthZEN Search APIs. `search` picks which entity is being listed; that entity carries only its `type`.
-
-| `search` | Asks | `subject` | `action` | `resource` |
-| --- | --- | --- | --- | --- |
-| `subject` | Who may do this to that resource? | `type` only | required | `type` and `id` |
-| `resource` | Which resources of a type may the subject act on? | `type` and `id` | required | `type` only |
-| `action` | What may the subject do to the resource? | `type` and `id` | must be omitted | `type` and `id` |
-
-`context`, `pdp_url`, `page_limit` and `page_token` are optional. Without `pdp_url`, the endpoint is the one the PDP advertises in its metadata (`search_subject_endpoint` etc.), as the specification requires, falling back to the default path (`/access/v1/search/{subject,resource,action}`) under the root of `AUTHZEN_PDP_URL` when it has no usable metadata. The metadata is cached per PDP for five minutes, and `endpoint_source` in the result says which one was used. An advertised endpoint has to be on the PDP's own origin, because the PDP token goes with the request; a cross-origin one is refused unless passed explicitly as `pdp_url`. Returns `results`, `has_more` and `next_page_token`; pass the token back as `page_token`, with every other argument unchanged, for the next page. A response whose `page` object has no `next_token` is an error even though the specification's own example has one: without it nothing says whether the list is complete.
-
-```json
-{
-  "search": "resource",
-  "subject": "{\"type\":\"user\",\"id\":\"alice\"}",
-  "action": "{\"name\":\"read\"}",
-  "resource": "{\"type\":\"document\"}"
-}
-```
-
-### `authzen_discover`
-
-Fetches `/.well-known/authzen-configuration` from a PDP root. `pdp_url` may be a root or an evaluation endpoint — the known AuthZEN path suffix is stripped. For a PDP mounted under a prefix, the well-known string goes between the host and the prefix, as RFC 8615 and the specification place it (`https://gw.example.com/.well-known/authzen-configuration/pdp`); the older appended form (`…/pdp/.well-known/authzen-configuration`) is tried if that 404s. A document whose `policy_decision_point` is not the root it was fetched from is rejected, as the specification requires.
-
-## Standards conformance
-
-Implements [Authorization API 1.0](https://openid.net/specs/authorization-api-1_0.html), approved as an OpenID **Final Specification** in January 2026:
-
-| Section | Status |
-| --- | --- |
-| Access Evaluation (`POST /access/v1/evaluation`) | `authzen_evaluate` |
-| Access Evaluations, batch (`POST /access/v1/evaluations`) | `authzen_evaluate_batch` |
-| PDP Metadata (`GET /.well-known/authzen-configuration`) | `authzen_discover` |
-| Subject / Action / Resource information model | Required members validated before the request is sent |
-| `X-Request-ID` correlation (§Request Identification) | Sent on every call and returned in the result; a response echoing a different identifier is rejected |
-| Search APIs (subject / resource / action, with pagination) | `authzen_search` |
-
-Related work worth knowing about: the AuthZEN working group's [COAZ profile](https://github.com/openid/authzen/blob/main/profiles/authzen-coaz-mcp-binding-1_0.md) binds AuthZEN to MCP tool calls themselves, so a gateway can authorize `tools/call` with an `x-authzen-mapping` declared in a tool's `inputSchema`. That is the enforcement side of the same problem — this server is the *inspection* side, and the two compose.
-
-## Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `AUTHZEN_PDP_URL` | — | Default Access Evaluation endpoint. |
-| `AUTHZEN_PDP_TOKEN` | — | `Authorization` header value. A value with no scheme is sent as `Bearer <token>`. |
-| `AUTHZEN_PDP_TIMEOUT` | `10s` | Per-request timeout. |
-| `AUTHZEN_PDP_MAX_RESPONSE_BYTES` | `1048576` | Response read limit. |
-| `MCP_OPA_EVAL_TIMEOUT` | `5s` | Wall-clock limit on one Rego evaluation. |
-| `MCP_MAX_ARG_BYTES` | `1048576` | Per-argument size limit. |
-| `MCP_OPA_ALLOW_NETWORK_BUILTINS` | `false` | Re-enable the network built-ins. See below. |
-
-A malformed value stops the server at startup rather than being silently replaced by the default — a bound an operator believes is in place should be in place.
+- [docs/quickstart.md](docs/quickstart.md): install, connect a client, then one denied and one allowed decision over stdio
+- [docs/tools.md](docs/tools.md): every tool's parameters and results
+- [docs/configuration.md](docs/configuration.md): environment variables and their defaults
+- [docs/running.md](docs/running.md): from source, in a container, and in Cursor and other MCP clients; PDPs it works with
+- [docs/standards.md](docs/standards.md): which parts of AuthZEN 1.0 and COAZ-MCP are implemented
+- [docs/sandbox.md](docs/sandbox.md): the Rego sandbox and the limits on the PDP client
+- [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md)
 
 ## Security
 
-`evaluate_policy` compiles and runs Rego that a model produced, inside this process. Three OPA built-ins are removed from the capability set for that reason:
-
-| Built-in | Why |
-| --- | --- |
-| `http.send` | Arbitrary HTTP from wherever the server runs — a laptop or CI runner, inside whatever network boundary that sits behind. It is the whole SSRF surface, and it contradicts the tool's own description. |
-| `net.lookup_ip_addr` | Enough to exfiltrate `input` one DNS label at a time, with no port reachable. |
-| `opa.runtime` | Returns the runtime configuration, including the process environment and every credential in it. |
-
-Time, JWT, UUID and random built-ins are untouched — those appear in real authorization policies. A policy using a removed built-in fails to compile with a message naming it, and pointing at `MCP_OPA_ALLOW_NETWORK_BUILTINS` for the cases where you genuinely want it.
-
-The PDP client is constrained too: `pdp_url` must be an absolute `http(s)` URL with a host and no userinfo, redirects are refused rather than followed with the `Authorization` header attached, responses are read through a byte cap, and PDP error bodies are truncated before they reach the model's context.
+`evaluate_policy` runs model-written Rego with `http.send`, `net.lookup_ip_addr` and `opa.runtime` removed, and the PDP client refuses redirects and caps what it reads. [docs/sandbox.md](docs/sandbox.md) has the details.
 
 Reporting a vulnerability: see [SECURITY.md](./SECURITY.md).
-
-## Running it
-
-### From source
-
-```bash
-make smoke
-```
-
-Builds the binary, stands up a fake AuthZEN PDP, drives one real MCP stdio session through all five tools, and asserts each answered — including that `http.send` is still rejected. No MCP client and no real PDP needed.
-
-### Container
-
-```bash
-docker run -i --rm \
-  -e AUTHZEN_PDP_URL=https://pdp.example.com/access/v1/evaluation \
-  ghcr.io/dyokto/mcp-opa-authz
-```
-
-### Cursor and other MCP clients
-
-```jsonc
-{
-  "mcpServers": {
-    "opa-authz": {
-      "command": "mcp-opa-authz",
-      "env": { "AUTHZEN_PDP_URL": "http://localhost:8181/access/v1/evaluation" }
-    }
-  }
-}
-```
-
-A local [opa-authzen-plugin](https://github.com/dyokto/opa-authzen-plugin) on `:8181` works as the PDP. So does [Topaz](https://www.topaz.sh/), [Cerbos](https://www.cerbos.dev/), [Keycloak](https://www.keycloak.org/2026/05/authzen-as-experimental-feature) with its experimental AuthZEN support, or anything else on the [interop list](https://authzen-interop.net/).
 
 ## Examples
 
@@ -247,33 +130,17 @@ A local [opa-authzen-plugin](https://github.com/dyokto/opa-authzen-plugin) on `:
 - [`abac.rego`](./examples/abac.rego) — clearance level comparison
 - [`k8s_admission.rego`](./examples/k8s_admission.rego) — admission control: required labels
 
-## Layout
-
-Flat on purpose. A single-binary MCP server does not need `cmd/`, `internal/` or `pkg/`.
-
-```text
-main.go               server bootstrap, CLI, tool registration
-config.go             environment, bounds, defaults
-args.go               tool argument decoding
-tool_opa.go           evaluate_policy
-opa_capabilities.go   the Rego sandbox
-authzen.go            AuthZEN 1.0 wire types and PDP client
-tool_authzen.go       authzen_evaluate, _batch, _discover
-tool_authzen_search.go  authzen_search
-scripts/smoke.sh      end-to-end MCP session
-```
-
 ## Verifying a release
 
 Releases ship a `cosign`-signed checksum file (Sigstore keyless via GitHub OIDC) and a CycloneDX SBOM per archive. The signature and its certificate travel together in one Sigstore bundle, `*-checksums.txt.sigstore.json`.
 
 ```bash
-TAG=v0.7.0
+TAG=v0.8.0
 gh release download "$TAG" -R dyokto/mcp-opa-authz -p '*-checksums.txt*'
 
 # The workflow that signed the release: dyokto/mcp-opa-authz for releases after
 # v0.7.0, kanywst/mcp-opa-authz (the repository's earlier name) up to v0.7.0.
-SIGNER=kanywst/mcp-opa-authz
+SIGNER=dyokto/mcp-opa-authz
 
 cosign verify-blob \
   --bundle "mcp-opa-authz-${TAG#v}-checksums.txt.sigstore.json" \

@@ -82,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint GitHub Actions workflows
-        uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
   # scripts/smoke.sh is the only end-to-end check there is, so it is worth
   # holding to the same standard as the Go code.
@@ -128,7 +128,7 @@ jobs:
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
             | docker run -i --rm ghcr.io/dyokto/mcp-opa-authz:latest-amd64 \
-            | jq -e 'select(.id == 2) | (.result.tools | length) == 5' > /dev/null
+            | jq -e 'select(.id == 2) | (.result.tools | length) == 6' > /dev/null
 
       # The registry refuses to list an image that does not name the server it
       # belongs to, and says so only at publish time — on a tag, after the
@@ -160,7 +160,7 @@ jobs:
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
             | docker run -i --rm mcp-opa-authz:ci \
-            | jq -e 'select(.id == 2) | (.result.tools | length) == 5' > /dev/null
+            | jq -e 'select(.id == 2) | (.result.tools | length) == 6' > /dev/null
 
   # server.json is published to the MCP registry from a tag; a schema error
   # should surface on the pull request rather than during a release.
